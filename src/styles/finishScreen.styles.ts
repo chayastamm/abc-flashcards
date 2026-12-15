@@ -7,6 +7,7 @@ export const finishScreenStyles = StyleSheet.create({
   trophySmall: { fontSize: 80 },
   title: { fontSize: 44, fontWeight: '900', color: COLORS.red, marginTop: 8 },
   scoreText: { fontSize: 22, fontWeight: '700', color: COLORS.ink, marginTop: 8 },
+  endedEarlyText: { fontSize: 18, fontWeight: '700', color: COLORS.ink, marginTop: 4, textAlign: 'center' },
   finishTimeText: { fontSize: 22, fontWeight: '800', color: COLORS.blue, marginTop: 8, textAlign: 'center' },
 
   cardResults: {
@@ -43,6 +44,7 @@ export const finishScreenStyles = StyleSheet.create({
   practiceMissedLabel: { fontSize: 20, fontWeight: '900', color: COLORS.white },
 
   navigationButtons: { flexDirection: 'row', alignItems: 'center', gap: 24, marginTop: 40 },
-  homeButton: { width: 90, height: 90, backgroundColor: COLORS.yellow },
+  // Same size as the play-again button (commonStyles.roundButton).
+  homeButton: { backgroundColor: COLORS.yellow },
   playAgainButton: { backgroundColor: COLORS.blue },
 });

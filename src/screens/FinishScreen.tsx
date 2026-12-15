@@ -14,6 +14,8 @@ export function FinishScreen({
   cardNoun,
   roundCards,
   deckCards,
+  skippedCards,
+  endedEarlyFromCount,
   missedCards,
   elapsedMs,
   onPlayAgain,
@@ -22,9 +24,14 @@ export function FinishScreen({
 }: {
   // Plural word for the cards, e.g. "letters" or "numbers".
   cardNoun: string;
+  // The cards played this round. When it was ended early, only the ones done before stopping.
   roundCards: string[];
   // The deck's full card set. On a retry round, cards outside it were already right in an earlier round.
   deckCards: string[];
+  // Cards taken out of the round unplayed, so they're left out of the results.
+  skippedCards: string[];
+  // How many cards the round had when it was ended early, or null if it was played to the end.
+  endedEarlyFromCount: number | null;
   // Null when auto-redo is on, since every card ends up correct.
   missedCards: string[] | null;
   // Null when timed mode is off.
@@ -59,17 +66,26 @@ export function FinishScreen({
         </Animated.Text>
         <Text style={finishScreenStyles.title}>{isLowScore ? 'Nice try!' : 'Great job!'}</Text>
         <Text style={finishScreenStyles.scoreText}>
-          {missedCards === null
-            ? `You did all ${roundCardCount} ${cardNoun}!`
-            : `You got ${roundCardCount - missedCards.length}/${roundCardCount} right!`}
+          {missedCards !== null
+            ? `You got ${roundCardCount - missedCards.length}/${roundCardCount} right!`
+            : endedEarlyFromCount !== null
+              ? `You did ${roundCardCount} of ${endedEarlyFromCount} ${cardNoun}!`
+              : `You did all ${roundCardCount} ${cardNoun}!`}
         </Text>
+        {missedCards !== null && endedEarlyFromCount !== null && (
+          <Text style={finishScreenStyles.endedEarlyText}>
+            You stopped after {roundCardCount} of {endedEarlyFromCount} {cardNoun}.
+          </Text>
+        )}
         {elapsedMs !== null && (
-          <Text style={finishScreenStyles.finishTimeText}>You finished in {formatElapsedDuration(elapsedMs)}!</Text>
+          <Text style={finishScreenStyles.finishTimeText}>
+            {endedEarlyFromCount !== null ? 'You played for' : 'You finished in'} {formatElapsedDuration(elapsedMs)}!
+          </Text>
         )}
         {hasMissedCards && (
           <>
             <View style={finishScreenStyles.cardResults}>
-              {deckCards.map((card) => {
+              {deckCards.filter((card) => !skippedCards.includes(card)).map((card) => {
                 const isMissed = missedCards.includes(card);
                 const chipTextColor = getTextColorOn(isMissed ? COLORS.red : COLORS.green);
                 return (
@@ -109,7 +125,7 @@ export function FinishScreen({
             glowColor={COLORS.yellow}
             style={[commonStyles.roundButton, finishScreenStyles.homeButton]}
           >
-            <Ionicons name="home" size={44} color={getTextColorOn(COLORS.yellow)} />
+            <Ionicons name="home" size={52} color={getTextColorOn(COLORS.yellow)} />
           </GlowPressable>
           <GlowPressable
             onPress={onPlayAgain}

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SubjectMenu } from './components/SubjectMenu';
 import { DeckType, Subject } from './constants/decks';
+import { useSoundEffects } from './hooks/useSoundEffects';
 import { FinishScreen } from './screens/FinishScreen';
 import { PlayScreen } from './screens/PlayScreen';
 import { StartScreen } from './screens/StartScreen';
@@ -23,15 +24,23 @@ export function Game() {
   const [subject, setSubject] = useState<Subject>('letters');
   const [deckType, setDeckType] = useState<DeckType>('upper');
   const [remainingCards, setRemainingCards] = useState<string[]>([]);
-  // Both options are off each time the app opens; they aren't persisted.
+  // All options are off each time the app opens; they aren't persisted.
   const [isTimedModeEnabled, setIsTimedModeEnabled] = useState(false);
   // On: missed cards go to the back of the deck. Off: each card shows once and the score is tallied.
   const [isAutoRedoEnabled, setIsAutoRedoEnabled] = useState(false);
+  const [isSoundEnabled, setIsSoundEnabled] = useState(false);
   // The cards in this round, in deck order, and the ones missed when auto-redo is off.
   const [roundCards, setRoundCards] = useState<string[]>([]);
   const [missedCards, setMissedCards] = useState<string[]>([]);
+  // Cards taken out of this round without being played: dropped by picking fewer cards, or left when ending early.
+  const [skippedCards, setSkippedCards] = useState<string[]>([]);
+  // How many cards the round had when it was ended early, or null if it was played to the end.
+  const [endedEarlyFromCount, setEndedEarlyFromCount] = useState<number | null>(null);
+  // In timed mode, roundStartTime moves forward by each pause's length, so elapsed time leaves pauses out.
   const [roundStartTime, setRoundStartTime] = useState(0);
+  const [pausedAt, setPausedAt] = useState<number | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+  const { playDing, playBuzzer } = useSoundEffects(isSoundEnabled);
 
   // Plays the full deck, or just the given cards (e.g. a retry of missed ones).
   const startRound = (selectedDeckType: DeckType, cards = getCardsForDeck(selectedDeckType)) => {
@@ -39,17 +48,23 @@ export function Game() {
     setRoundCards(cards);
     setRemainingCards(shuffled(cards));
     setMissedCards([]);
+    setSkippedCards([]);
+    setEndedEarlyFromCount(null);
+    setPausedAt(null);
     setRoundStartTime(Date.now());
     setCurrentScreen('play');
+  };
+
+  const showFinish = () => {
+    setElapsedMs((pausedAt ?? Date.now()) - roundStartTime);
+    setPausedAt(null);
+    setCurrentScreen('finish');
   };
 
   // Remove the top card, finishing the round if it was the last.
   const removeTopCard = () => {
     const cardsAfterTop = remainingCards.slice(1);
-    if (cardsAfterTop.length === 0) {
-      setElapsedMs(Date.now() - roundStartTime);
-      setCurrentScreen('finish');
-    }
+    if (cardsAfterTop.length === 0) showFinish();
     setRemainingCards(cardsAfterTop);
   };
 
@@ -64,6 +79,39 @@ export function Game() {
     setRemainingCards([...cardsAfterTop, topCard]);
   };
 
+  // Stop now and score only the cards already done. With none done yet, just go home.
+  const endRoundEarly = () => {
+    const doneCards = roundCards.filter((card) => !remainingCards.includes(card));
+    if (doneCards.length === 0) {
+      goHome();
+      return;
+    }
+    setEndedEarlyFromCount(roundCards.length);
+    setSkippedCards([...skippedCards, ...remainingCards]);
+    setRoundCards(doneCards);
+    showFinish();
+  };
+
+  // Randomly drop not-yet-played cards so the round has newCardCount cards. The card showing stays.
+  const shortenRound = (newCardCount: number) => {
+    const doneCardCount = roundCards.length - remainingCards.length;
+    const keepCount = newCardCount - doneCardCount;
+    if (keepCount < 1 || keepCount >= remainingCards.length) return;
+    const [currentCard, ...laterCards] = remainingCards;
+    const keptCards = new Set(shuffled(laterCards).slice(0, keepCount - 1));
+    const droppedCards = laterCards.filter((card) => !keptCards.has(card));
+    setRemainingCards([currentCard, ...laterCards.filter((card) => keptCards.has(card))]);
+    setRoundCards(roundCards.filter((card) => !droppedCards.includes(card)));
+    setSkippedCards([...skippedCards, ...droppedCards]);
+  };
+
+  const pauseRound = () => setPausedAt(Date.now());
+  const resumeRound = () => {
+    if (pausedAt === null) return;
+    setRoundStartTime(roundStartTime + (Date.now() - pausedAt));
+    setPausedAt(null);
+  };
+
   const goHome = () => setCurrentScreen('start');
 
   // Picking a subject from any screen ends the round and shows that subject's decks.
@@ -71,6 +119,8 @@ export function Game() {
     setSubject(selectedSubject);
     goHome();
   };
+
+  const { cardNoun } = getSubjectOption(subject);
 
   return (
     <View
@@ -87,24 +137,40 @@ export function Game() {
             onTimedModeChange={setIsTimedModeEnabled}
             isAutoRedoEnabled={isAutoRedoEnabled}
             onAutoRedoChange={setIsAutoRedoEnabled}
+            isSoundEnabled={isSoundEnabled}
+            onSoundChange={setIsSoundEnabled}
           />
         )}
         {currentScreen === 'play' && remainingCards.length > 0 && (
           <PlayScreen
+            cardNoun={cardNoun}
             remainingCards={remainingCards}
             totalCardCount={roundCards.length}
             roundStartTime={isTimedModeEnabled ? roundStartTime : null}
+            pausedAt={pausedAt}
             hasAnswerToggle={doesDeckHaveAnswerToggle(deckType)}
-            onGotIt={removeTopCard}
-            onTryAgain={missTopCard}
+            onGotIt={() => {
+              playDing();
+              removeTopCard();
+            }}
+            onTryAgain={() => {
+              playBuzzer();
+              missTopCard();
+            }}
+            onPause={pauseRound}
+            onResume={resumeRound}
+            onEndEarly={endRoundEarly}
+            onChangeCardCount={shortenRound}
             onHome={goHome}
           />
         )}
         {currentScreen === 'finish' && (
           <FinishScreen
-            cardNoun={getSubjectOption(subject).cardNoun}
+            cardNoun={cardNoun}
             roundCards={roundCards}
             deckCards={getCardsForDeck(deckType)}
+            skippedCards={skippedCards}
+            endedEarlyFromCount={endedEarlyFromCount}
             missedCards={isAutoRedoEnabled ? null : missedCards}
             elapsedMs={isTimedModeEnabled ? elapsedMs : null}
             onPlayAgain={() => startRound(deckType)}

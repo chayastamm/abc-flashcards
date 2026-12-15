@@ -28,5 +28,16 @@ export const startScreenStyles = StyleSheet.create({
   // Three word labels share the row's width, so "Medium" and "11 - 20" need a little less.
   narrowWordDeckButtonLabel: { fontSize: 22 },
   deckButtonCaption: { fontSize: 15, fontWeight: '800', textAlign: 'center', marginTop: 4 },
-  firstToggleRow: { marginTop: 34 },
+  // The options sit together in one panel, below the deck buttons and the same width.
+  optionsPanel: {
+    width: '100%',
+    maxWidth: 460,
+    marginTop: 28,
+    paddingVertical: 4,
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: COLORS.switchTrackOff,
+    backgroundColor: COLORS.white,
+  },
+  optionsDivider: { height: 1, marginHorizontal: 16, backgroundColor: COLORS.switchTrackOff },
 });
