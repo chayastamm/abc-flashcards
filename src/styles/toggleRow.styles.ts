@@ -2,9 +2,12 @@ import { StyleSheet } from 'react-native';
 import { COLORS } from '../constants/theme';
 
 export const toggleRowStyles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16, maxWidth: '100%' },
-  // Shrinks and wraps so long labels fit beside the switch on narrow phones.
-  label: { flexShrink: 1, textAlign: 'center', fontSize: 20, fontWeight: '800', color: COLORS.ink },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 16 },
+  // Muted so it reads as a label for the row, not a separate button.
+  icon: { opacity: 0.6 },
+  // Takes the space between the icon and the switch, and wraps on narrow phones.
+  label: { flex: 1, fontSize: 18, fontWeight: '800', color: COLORS.ink },
+  switchWrapper: { pointerEvents: 'none' },
 });
 
 // The "on" color matches the label text.

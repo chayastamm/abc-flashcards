@@ -21,6 +21,8 @@ export function StartScreen({
   onTimedModeChange,
   isAutoRedoEnabled,
   onAutoRedoChange,
+  isSoundEnabled,
+  onSoundChange,
 }: {
   onHome: () => void;
   subject: Subject;
@@ -29,6 +31,8 @@ export function StartScreen({
   onTimedModeChange: (isEnabled: boolean) => void;
   isAutoRedoEnabled: boolean;
   onAutoRedoChange: (isEnabled: boolean) => void;
+  isSoundEnabled: boolean;
+  onSoundChange: (isEnabled: boolean) => void;
 }) {
   const { cardNoun, deckOptions } = getSubjectOption(subject);
   const capitalizedCardNoun = cardNoun.charAt(0).toUpperCase() + cardNoun.slice(1);
@@ -84,19 +88,28 @@ export function StartScreen({
           </GlowPressable>
         ))}
       </View>
-      <ToggleRow
-        iconName="repeat"
-        label={`Automatically Redo Missed ${capitalizedCardNoun}`}
-        isEnabled={isAutoRedoEnabled}
-        onChange={onAutoRedoChange}
-        style={startScreenStyles.firstToggleRow}
-      />
-      <ToggleRow
-        iconName="stopwatch"
-        label="Timed Mode"
-        isEnabled={isTimedModeEnabled}
-        onChange={onTimedModeChange}
-      />
+      <View style={startScreenStyles.optionsPanel}>
+        <ToggleRow
+          iconName="repeat"
+          label={`Automatically Redo Missed ${capitalizedCardNoun}`}
+          isEnabled={isAutoRedoEnabled}
+          onChange={onAutoRedoChange}
+        />
+        <View style={startScreenStyles.optionsDivider} />
+        <ToggleRow
+          iconName="stopwatch"
+          label="Timed Mode"
+          isEnabled={isTimedModeEnabled}
+          onChange={onTimedModeChange}
+        />
+        <View style={startScreenStyles.optionsDivider} />
+        <ToggleRow
+          iconName={isSoundEnabled ? 'volume-high' : 'volume-mute'}
+          label="Sound Effects"
+          isEnabled={isSoundEnabled}
+          onChange={onSoundChange}
+        />
+      </View>
       <HomeIconButton onPress={onHome} style={homeIconButtonStyles.topLeftCorner} />
     </View>
   );

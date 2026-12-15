@@ -137,7 +137,8 @@ export function formatElapsedDuration(elapsedMs: number): string {
   return `${pluralize(minutes, 'minute')} and ${pluralize(seconds, 'second')}`;
 }
 
-const PLAY_HEADER_HEIGHT = 80;
+// Header row, progress bar, and the End early row below it.
+const PLAY_HEADER_HEIGHT = 124;
 const PLAY_FOOTER_HEIGHT = 200;
 const MAX_CARD_WIDTH = 360;
 const CARD_ASPECT_RATIO = 0.72; // width / height

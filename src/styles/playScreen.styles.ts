@@ -13,7 +13,30 @@ export const playScreenStyles = StyleSheet.create({
   headerSide: { flex: 1 },
   // The subject menu icon sits in the top-right corner, so the timer goes just left of it.
   headerRightSide: { alignItems: 'flex-end', paddingRight: MENU_ICON_CLEARANCE },
-  progressText: { fontSize: 22, fontWeight: '800', color: COLORS.ink },
+  progressButton: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 4, paddingHorizontal: 10 },
+  // An outline hints that the counter can be tapped to pick fewer cards.
+  progressButtonTappable: { borderRadius: 16, borderWidth: 2, borderColor: COLORS.switchTrackOff },
+  progressText: { fontSize: 22, fontWeight: '800', color: COLORS.ink, fontVariant: ['tabular-nums'] },
+  // Pause (timed mode only) on the left, End early on the right.
+  subHeader: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, marginTop: 10 },
+  smallPillButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: COLORS.ink,
+    backgroundColor: COLORS.white,
+  },
+  smallPillText: { fontSize: 16, fontWeight: '800', color: COLORS.ink },
+  pausedPanel: { alignItems: 'center', gap: 16 },
+  pausedTitle: { fontSize: 44, fontWeight: '900', color: COLORS.ink },
+  resumeButton: { backgroundColor: COLORS.blue },
+  pausedHint: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
+  // Keeps the footer's space so nothing jumps, but hides it and ignores taps.
+  hiddenWhilePaused: { opacity: 0, pointerEvents: 'none' },
   progressTrack: {
     height: 10,
     marginHorizontal: 20,
